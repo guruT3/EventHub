@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - EventHub{% endblock %}
+
+{% block content %}
+<style>
+    /* Hero Section */
+    .about-hero {
+        text-align: center;
+        padding: 100px 20px 60px;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    }
+    
+    .about-hero h1 {
+        font-size: 56px;
+        margin-bottom: 20px;
+        background: linear-gradient(90deg, #ffffff, #d4ff00, #ffffff);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine 3s linear infinite;
+    }
+    
+    @keyframes shine {
+        to { background-position: 200% center; }
+    }
+    
+    .about-subtitle {
+        font-size: 22px;
+        color: #888;
+        max-width: 800px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    
+    /* Content Section */
+    .about-section {
+        padding: 80px 50px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .section-title {
+        font-size: 42px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .section-title span {
+        background: linear-gradient(90deg, #d4ff00, #ffffff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .section-description {
+        text-align: center;
+        color: #888;
+        font-size: 18px;
+        max-width: 900px;
+        margin: 0 auto 60px;
+        line-height: 1.8;
+    }
+    
+    /* Mission Vision Section */
+    .mission-vision {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px;
+        margin-bottom: 80px;
+    }
+    
+    .mission-card, .vision-card {
+        background: #1a1a1a;
+        padding: 40px;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        transition: all 0.3s;
+    }
+    
+    .mission-card:hover, .vision-card:hover {
+        border-color: #d4ff00;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(212, 255, 0, 0.2);
+    }
+    
+    .card-icon {
+        font-size: 50px;
+        margin-bottom: 20px;
+    }
+    
+    .card-title {
+        font-size: 28px;
+        color: #d4ff00;
+        margin-bottom: 15px;
+    }
+    
+    .card-text {
+        color: #ccc;
+        font-size: 16px;
+        line-height: 1.8;
+    }
+    
+    /* Team Section */
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        margin-top: 60px;
+    }
+    
+    .team-member {
+        background: #1a1a1a;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        text-align: center;
+    }
+    
+    .team-member:hover {
+        border-color: #d4ff00;
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(212, 255, 0, 0.3);
+    }
+    
+    .team-photo {
+        width: 100%;
+        height: 300px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .team-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .team-member:hover .team-photo img {
+        transform: scale(1.1);
+    }
+    
+    .team-info {
+        padding: 30px 20px;
+    }
+    
+    .team-name {
+        font-size: 24px;
+        color: #fff;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    
+    .team-role {
+        color: #d4ff00;
+        font-size: 16px;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    
+    .team-id {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+    
+    .team-bio {
+        color: #aaa;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        padding: 80px 50px;
+        text-align: center;
+        margin: 80px 0;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .stat-item {
+        color: #000;
+    }
+    
+    .stat-number {
+        font-size: 48px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .stat-label {
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    /* Features Section */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        margin-top: 60px;
+    }
+    
+    .feature-item {
+        background: #1a1a1a;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .feature-item:hover {
+        background: #222;
+        transform: translateY(-5px);
+    }
+    
+    .feature-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+    
+    .feature-title {
+        font-size: 20px;
+        color: #fff;
+        margin-bottom: 10px;
+    }
+    
+    .feature-text {
+        color: #888;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="about-hero">
+    <h1>About EventHub</h1>
+    <p class="about-subtitle">
+        Your ultimate platform for seamless college event management. 
+        We bring students, organizers, and opportunities together in one place.
+    </p>
+</section>
+
+<!-- Mission & Vision -->
+<section class="about-section">
+    <div class="mission-vision">
+        <div class="mission-card">
+            <div class="card-icon">🎯</div>
+            <h2 class="card-title">Our Mission</h2>
+            <p class="card-text">
+                To revolutionize campus event management by providing a centralized platform 
+                that streamlines event planning, registration, and participation. We aim to 
+                enhance student engagement and create memorable experiences through technology.
+            </p>
+        </div>
+        
+        <div class="vision-card">
+            <div class="card-icon">🚀</div>
+            <h2 class="card-title">Our Vision</h2>
+            <p class="card-text">
+                To become the most trusted and comprehensive event management solution for 
+                educational institutions across India. We envision a future where every 
+                student has easy access to opportunities, events, and experiences that shape their journey.
+            </p>
+        </div>
+    </div>
+</section>
+
+
+<!-- Team Section -->
+<section class="about-section">
+    <h2 class="section-title"><span>Meet Our Team</span></h2>
+    <p class="section-description">
+        The passionate individuals behind EventHub who are dedicated to making 
+        campus events more accessible and exciting for everyone.
+    </p>
+    
+    <div class="team-grid">
+        <div class="team-member">
+            <div class="team-photo">
+                <img src="/static/images/team member/final.jpeg" alt="Guru Prasad Palai">
+            </div>
+            <div class="team-info">
+                <h3 class="team-name">Guru Prasad Palai</h3>
+                <p class="team-role">Lead Developer(Backend Developer)</p>
+                <p class="team-id">Roll No: 24CSE102</p>
+                <p class="team-bio">
+                    Full-stack developer passionate about creating innovative solutions 
+                    for campus engagement and student experiences.
+                </p>
+            </div>
+        </div>
+        
+        <div class="team-member">
+            <div class="team-photo">
+                <img src="/static/images/team member/WhatsApp Image 2025-10-03 at 2.01.45 PM.jpeg" alt="Barun Kumar Behera">
+            </div>
+            <div class="team-info">
+                <h3 class="team-name">Barun Kumar Behera</h3>
+                <p class="team-role">UI UX Designer</p>
+                <p class="team-id">Roll No: 24CSE066</p>
+                <p class="team-bio">
+                    UI/UX designer focused on creating intuitive and visually appealing interfaces 
+                    that enhance user experience and make event discovery delightful.
+                </p>
+            </div>
+        </div>
+        
+        <div class="team-member">
+            <div class="team-photo">
+                <img src="/static/images/team member/WhatsApp Image 2025-12-26 at 10.59.11 AM.jpeg" alt="Dibyajyoti Kamila">
+            </div>
+            <div class="team-info">
+                <h3 class="team-name">Dibyajyoti Kamila</h3>
+                <p class="team-role">Frontend Developer</p>
+                <p class="team-id">Roll No: 24CSE054</p>
+                <p class="team-bio">
+                    Creating beautiful and intuitive user interfaces that make 
+                    event management effortless and enjoyable.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="about-section">
+    <h2 class="section-title"><span>What We Offer</span></h2>
+    
+    <div class="features-grid">
+        <div class="feature-item">
+            <div class="feature-icon">📱</div>
+            <h3 class="feature-title">Easy Registration</h3>
+            <p class="feature-text">Quick and hassle-free event registration process</p>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-icon">🔔</div>
+            <h3 class="feature-title">Real-Time Updates</h3>
+            <p class="feature-text">Stay informed with instant notifications</p>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-icon">🎯</div>
+            <h3 class="feature-title">Event Discovery</h3>
+            <p class="feature-text">Find events that match your interests</p>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">Analytics</h3>
+            <p class="feature-text">Track participation and engagement metrics</p>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-icon">🏆</div>
+            <h3 class="feature-title">Certificates</h3>
+            <p class="feature-text">Digital certificates for all participants</p>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-icon">🤝</div>
+            <h3 class="feature-title">Networking</h3>
+            <p class="feature-text">Connect with like-minded students</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

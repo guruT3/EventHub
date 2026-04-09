@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+{% block title %}Organizer Panel - EventHub{% endblock %}
+{% block content %}
+<style>
+:root {
+    --accent: #d4ff00;
+    --accent-dark: #a8cc00;
+    --bg: #0a0a0a;
+    --surface: #111;
+    --card: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #fff;
+    --muted: #888;
+    --danger: #ff4444;
+    --success: #00cc66;
+    --warning: #ffaa00;
+    --info: #4488ff;
+}
+
+.adm { background: var(--bg); min-height: 80vh; padding: 40px 20px; }
+
+/* ── LOGIN GATE ── */
+.gate-wrap {
+    min-height: 70vh;
+    display: flex; align-items: center; justify-content: center;
+}
+.gate-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 50px 40px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 0 60px rgba(212,255,0,0.07);
+    animation: fadeUp 0.4s ease;
+}
+@keyframes fadeUp {
+    from { opacity:0; transform: translateY(24px); }
+    to   { opacity:1; transform: translateY(0); }
+}
+.gate-icon { text-align:center; font-size: 48px; margin-bottom: 16px; }
+.gate-title { text-align:center; font-size: 26px; font-weight: bold; color: var(--text); margin-bottom: 6px; }
+.gate-sub   { text-align:center; color: var(--muted); font-size: 14px; margin-bottom: 30px; }
+.gate-label { display:block; color:#ccc; font-size:14px; margin-bottom:6px; }
+.gate-input {
+    width:100%; padding:13px 15px;
+    background:#0f0f0f; border:2px solid var(--border);
+    border-radius:10px; color:#fff; font-size:15px;
+    margin-bottom:18px; transition: border-color .2s;
+}
+.gate-input:focus { outline:none; border-color: var(--accent); }
+.gate-btn {
+    width:100%; padding:15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border:none; border-radius:10px;
+    color:#000; font-size:17px; font-weight:bold; cursor:pointer;
+    transition: all .3s;
+}
+.gate-btn:hover { transform:translateY(-2px); box-shadow: 0 8px 20px rgba(212,255,0,.3); }
+
+/* ── TOP BAR ── */
+.adm-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    background: var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:16px 24px; margin-bottom:28px;
+}
+.adm-bar-title { color: var(--accent); font-size:22px; font-weight:bold; }
+.adm-bar-right { display:flex; align-items:center; gap:12px; }
+.adm-badge { background:#0f0f0f; border:1px solid var(--border); border-radius:20px; padding:6px 14px; color:#ccc; font-size:13px; }
+.logout-btn {
+    padding:8px 18px; background:transparent;
+    border:1px solid var(--danger); border-radius:8px;
+    color:var(--danger); font-size:13px; cursor:pointer; transition: all .2s;
+}
+.logout-btn:hover { background:var(--danger); color:#fff; }
+
+/* ── STATS ── */
+.stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:16px; margin-bottom:30px; }
+.stat-card {
+    background: var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:20px; text-align:center;
+}
+.stat-num { font-size:36px; font-weight:bold; color: var(--accent); }
+.stat-lbl { color: var(--muted); font-size:13px; margin-top:4px; }
+
+/* ── TABS ── */
+.tabs { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.tab-btn {
+    padding:10px 22px; background: var(--card);
+    border:1px solid var(--border); border-radius:8px;
+    color: var(--muted); font-size:14px; cursor:pointer; transition: all .2s;
+}
+.tab-btn.active, .tab-btn:hover {
+    background: var(--accent); border-color: var(--accent);
+    color:#000; font-weight:bold;
+}
+
+/* ── PANELS ── */
+.panel { display:none; }
+.panel.active { display:block; animation: fadeUp .3s ease; }
+
+/* ── ADD EVENT FORM ── */
+.form-card {
+    background: var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:28px; margin-bottom:24px;
+}
+.form-card h3 { color: var(--accent); margin-bottom:20px; font-size:18px; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.fg { display:flex; flex-direction:column; gap:6px; }
+.fg.full { grid-column: 1/-1; }
+.fg label { color:#ccc; font-size:13px; }
+.fg input, .fg select, .fg textarea {
+    background:#0f0f0f; border:1.5px solid var(--border);
+    border-radius:8px; color:#fff; padding:10px 12px; font-size:14px;
+    transition: border-color .2s;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { outline:none; border-color:var(--accent); }
+.fg textarea { resize:vertical; min-height:80px; }
+.fg select option { background:#1a1a1a; }
+.submit-btn {
+    margin-top:18px; padding:12px 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border:none; border-radius:8px;
+    color:#000; font-weight:bold; font-size:15px; cursor:pointer; transition:all .3s;
+}
+.submit-btn:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(212,255,0,.3); }
+
+/* ── TABLE ── */
+.tbl-wrap { background: var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.tbl-wrap table { width:100%; border-collapse:collapse; font-size:13px; }
+.tbl-wrap th { background:#0f0f0f; color:var(--accent); padding:13px 16px; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+.tbl-wrap td { padding:12px 16px; border-top:1px solid var(--border); color:#ccc; vertical-align:middle; }
+.tbl-wrap tr:hover td { background:rgba(255,255,255,.02); }
+.tbl-empty { text-align:center; color:var(--muted); padding:40px; }
+
+/* ── BADGES ── */
+.badge {
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:bold;
+}
+.badge-upcoming  { background:rgba(68,136,255,.15); color:var(--info); }
+.badge-ongoing   { background:rgba(0,204,102,.15);  color:var(--success); }
+.badge-completed { background:rgba(136,136,136,.15);color:var(--muted); }
+.badge-cancelled { background:rgba(255,68,68,.15);  color:var(--danger); }
+.badge-hackathon { background:rgba(212,255,0,.12);  color:var(--accent); }
+.badge-technical { background:rgba(68,136,255,.12); color:var(--info); }
+.badge-cultural  { background:rgba(255,170,0,.12);  color:var(--warning); }
+.badge-sports    { background:rgba(0,204,102,.12);  color:var(--success); }
+.badge-workshop  { background:rgba(180,68,255,.12); color:#cc88ff; }
+.badge-seminar   { background:rgba(255,136,0,.12);  color:#ff9944; }
+
+/* ── ACTION BUTTONS ── */
+.act-btn {
+    padding:5px 12px; border-radius:6px; font-size:12px;
+    cursor:pointer; border:none; font-weight:bold; transition:all .2s;
+}
+.act-del  { background:rgba(255,68,68,.15);  color:var(--danger);  border:1px solid rgba(255,68,68,.3); }
+.act-del:hover { background:var(--danger); color:#fff; }
+
+/* ── STATUS SELECT ── */
+.status-form { display:inline-flex; gap:6px; align-items:center; }
+.status-sel {
+    background:#0f0f0f; border:1px solid var(--border);
+    color:#ccc; padding:4px 8px; border-radius:6px; font-size:12px; cursor:pointer;
+}
+.status-upd {
+    padding:4px 10px; background:rgba(212,255,0,.12);
+    border:1px solid rgba(212,255,0,.3); border-radius:6px;
+    color:var(--accent); font-size:11px; cursor:pointer;
+}
+.filter-btn {
+    padding:7px 16px; background:var(--card);
+    border:1px solid var(--border); border-radius:8px;
+    color:var(--muted); font-size:13px; cursor:pointer; transition:all .2s;
+}
+.filter-btn.active, .filter-btn:hover {
+    background:var(--accent); border-color:var(--accent);
+    color:#000; font-weight:bold;
+}
+.status-upd:hover { background:var(--accent); color:#000; }
+
+/* ── FLASH ── */
+.flash-msg { padding:12px 16px; border-radius:10px; margin-bottom:20px; font-size:14px; text-align:center; }
+.flash-success { background:rgba(0,204,102,.1); border:1px solid var(--success); color:var(--success); }
+.flash-error   { background:rgba(255,68,68,.1);  border:1px solid var(--danger);  color:var(--danger); }
+.flash-warning { background:rgba(255,170,0,.1); border:1px solid var(--warning); color:var(--warning); }
+
+@media(max-width:640px){
+    .form-grid { grid-template-columns:1fr; }
+    .adm-bar { flex-direction:column; gap:12px; text-align:center; }
+}
+</style>
+
+<div class="adm">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if not logged_in %}
+<!-- ════════════════════════════════════
+     ADMIN LOGIN GATE
+════════════════════════════════════ -->
+<div class="gate-wrap">
+  <div class="gate-box">
+    <div class="gate-icon">🔐</div>
+    <div class="gate-title">Organizer Panel</div>
+    <div class="gate-sub">Admin access only. Enter your credentials.</div>
+    <form method="POST" action="/organizer">
+      <input type="hidden" name="admin_login" value="1">
+      <label class="gate-label">Email</label>
+      <input type="email" name="admin_email" class="gate-input" placeholder="admin@email.com" required>
+      <label class="gate-label">Password</label>
+      <input type="password" name="admin_password" class="gate-input" placeholder="••••••••" required>
+      <button type="submit" class="gate-btn">Access Panel</button>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<!-- ════════════════════════════════════
+     ADMIN DASHBOARD
+════════════════════════════════════ -->
+
+<!-- Top Bar -->
+<div class="adm-bar">
+  <div class="adm-bar-title">⚡ EventHub Admin</div>
+  <div class="adm-bar-right">
+    <span class="adm-badge">🟢 Admin · demo@gmail.com</span>
+    <form method="POST" action="/organizer" style="margin:0">
+      <input type="hidden" name="admin_logout" value="1">
+      <button class="logout-btn" type="submit">Logout</button>
+    </form>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ total_events }}</div>
+    <div class="stat-lbl">Total Events</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_users }}</div>
+    <div class="stat-lbl">Registered Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_regs }}</div>
+    <div class="stat-lbl">Event Registrations</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_contacts }}</div>
+    <div class="stat-lbl">Contact Messages</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('events')">🗓 Events</button>
+  <button class="tab-btn" onclick="showTab('add')">➕ Add Event</button>
+  <button class="tab-btn" onclick="showTab('users')">👥 Users</button>
+  <button class="tab-btn" onclick="showTab('regs')">📋 Registrations</button>
+  <button class="tab-btn" onclick="showTab('contacts')">✉️ Messages</button>
+</div>
+
+<!-- ── PANEL: Events ── -->
+<!-- ── PANEL: Events ── -->
+<div id="panel-events" class="panel active">
+
+  <!-- Status Filter -->
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    <button class="filter-btn active" onclick="filterEvents('all', this)">All</button>
+    <button class="filter-btn" onclick="filterEvents('upcoming', this)">Upcoming</button>
+    <button class="filter-btn" onclick="filterEvents('ongoing', this)">Ongoing</button>
+    <button class="filter-btn" onclick="filterEvents('completed', this)">Completed</button>
+    <button class="filter-btn" onclick="filterEvents('cancelled', this)">Cancelled</button>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Event Name</th><th>Category</th><th>Date</th>
+          <th>Venue</th><th>Participants</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in all_events %}
+        <tr data-status="{{ e.status }}">
+          <td>{{ e.id }}</td>
+          <td style="color:#fff;font-weight:bold;max-width:180px">{{ e.event_name }}</td>
+          <td><span class="badge badge-{{ e.category }}">{{ e.category }}</span></td>
+          <td>{{ e.event_date }}</td>
+          <td>{{ e.venue }}</td>
+          <td>{{ e.current_participants }}/{{ e.max_participants }}</td>
+          <td>
+            <form method="POST" class="status-form">
+              <input type="hidden" name="action" value="update_status">
+              <input type="hidden" name="event_id" value="{{ e.id }}">
+              <select name="status" class="status-sel">
+                {% for s in ['upcoming','ongoing','completed','cancelled'] %}
+                  <option value="{{ s }}" {% if e.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="status-upd">Save</button>
+            </form>
+          </td>
+          <td>
+            <form method="POST" onsubmit="return confirm('Delete this event and all its registrations?')">
+              <input type="hidden" name="action" value="delete_event">
+              <input type="hidden" name="event_id" value="{{ e.id }}">
+              <button class="act-btn act-del" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="tbl-empty">No events found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── PANEL: Add Event ── -->
+<div id="panel-add" class="panel">
+  <div class="form-card">
+    <h3>➕ Add New Event</h3>
+    <form method="POST" action="/organizer">
+      <input type="hidden" name="action" value="add_event">
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Event Name</label>
+          <input type="text" name="event_name" placeholder="e.g. AI Hackathon 2025" required>
+        </div>
+        <div class="fg full">
+          <label>Description</label>
+          <textarea name="description" placeholder="Describe the event..." required></textarea>
+        </div>
+        <div class="fg">
+          <label>Category</label>
+          <select name="category" required>
+            <option value="">-- Select --</option>
+            <option value="technical">Technical</option>
+            <option value="cultural">Cultural</option>
+            <option value="sports">Sports</option>
+            <option value="workshop">Workshop</option>
+            <option value="seminar">Seminar</option>
+            <option value="hackathon">Hackathon</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Sponsor / Club</label>
+          <input type="text" name="sponsor_club" placeholder="e.g. Tech Club" required>
+        </div>
+        <div class="fg">
+          <label>Event Date</label>
+          <input type="date" name="event_date" required>
+        </div>
+        <div class="fg">
+          <label>Event Time</label>
+          <input type="time" name="event_time" required>
+        </div>
+        <div class="fg">
+          <label>Venue</label>
+          <input type="text" name="venue" placeholder="e.g. Auditorium Hall" required>
+        </div>
+        <div class="fg">
+          <label>Max Participants</label>
+          <input type="number" name="max_participants" placeholder="100" min="1">
+        </div>
+        <div class="fg full">
+          <label>Event Image Path (optional)</label>
+          <input type="text" name="event_image" placeholder="static/images/events/myevent.jpg">
+        </div>
+        <div class="fg full">
+          <label>Rules</label>
+          <textarea name="rules" placeholder="List rules here..."></textarea>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">Add Event</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── PANEL: Users ── -->
+<div id="panel-users" class="panel">
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Roll No</th><th>Phone</th><th>Joined</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for u in all_users %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td style="color:#fff">{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.roll_no or '—' }}</td>
+          <td>{{ u.phone or '—' }}</td>
+          <td>{{ u.created_at.strftime('%d %b %Y') if u.created_at else '—' }}</td>
+          <td>
+            <form method="POST" onsubmit="return confirm('Delete this user and all their registrations?')">
+              <input type="hidden" name="action" value="delete_user">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button class="act-btn act-del" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="tbl-empty">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── PANEL: Registrations ── -->
+<div id="panel-regs" class="panel">
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Student</th><th>Event</th><th>Roll No</th><th>Dept</th><th>Year</th><th>Team</th><th>Date</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in all_registrations %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td style="color:#fff">{{ r.student_name }}</td>
+          <td>{{ r.event_name }}</td>
+          <td>{{ r.roll_no }}</td>
+          <td>{{ r.department or '—' }}</td>
+          <td>{{ r.year or '—' }}</td>
+          <td>{{ r.team_name or '—' }}</td>
+          <td>{{ r.registration_date.strftime('%d %b %Y') if r.registration_date else '—' }}</td>
+          <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="tbl-empty">No registrations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── PANEL: Contact Messages ── -->
+<div id="panel-contacts" class="panel">
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Message</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for c in all_contacts %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td style="color:#fff">{{ c.name }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.phone or '—' }}</td>
+          <td>{{ c.subject }}</td>
+          <td style="max-width:220px;color:var(--muted)">{{ c.message[:80] }}{% if c.message|length > 80 %}…{% endif %}</td>
+          <td>{{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="tbl-empty">No messages yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endif %}
+</div>
+
+<script>
+function showTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    event.target.classList.add('active');
+}
+function filterEvents(status, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#panel-events tr[data-status]').forEach(row => {
+        row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

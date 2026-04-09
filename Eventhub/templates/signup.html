@@ -1,0 +1,614 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - EventHub{% endblock %}
+
+{% block content %}
+<style>
+    /* Particle Background */
+    .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+    
+    .particle {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: #d4ff00;
+        border-radius: 50%;
+        animation: float 8s infinite;
+        opacity: 0.4;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) translateX(0); }
+        50% { transform: translateY(-80px) translateX(40px); }
+    }
+    
+    /* Signup Section */
+    .signup-section {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 60px 20px;
+    }
+    
+    .signup-container {
+        background: #1a1a1a;
+        padding: 50px 40px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 550px;
+        box-shadow: 0 20px 60px rgba(212, 255, 0, 0.1);
+        border: 2px solid #333;
+        animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Logo Section */
+    .signup-logo {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .logo-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 15px;
+    }
+    
+    .logo-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .signup-title {
+        font-size: 32px;
+        color: #fff;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    
+    .signup-subtitle {
+        color: #888;
+        font-size: 16px;
+    }
+    
+    /* Form Styles */
+    .signup-form {
+        margin-top: 30px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .form-label {
+        display: block;
+        color: #ccc;
+        font-size: 14px;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    
+    .form-label .required {
+        color: #ff6b6b;
+        margin-left: 3px;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 14px;
+        background: #0f0f0f;
+        border: 2px solid #333;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: #d4ff00;
+        background: #1a1a1a;
+    }
+    
+    .form-input::placeholder {
+        color: #666;
+    }
+    
+    /* Password Strength Meter */
+    .password-strength {
+        margin-top: 8px;
+        height: 6px;
+        background: #333;
+        border-radius: 3px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .strength-bar {
+        height: 100%;
+        width: 0%;
+        transition: all 0.3s;
+        border-radius: 3px;
+    }
+    
+    .strength-bar.weak {
+        width: 33%;
+        background: #ff6b6b;
+    }
+    
+    .strength-bar.medium {
+        width: 66%;
+        background: #ffa500;
+    }
+    
+    .strength-bar.strong {
+        width: 100%;
+        background: #d4ff00;
+    }
+    
+    .strength-text {
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .strength-text.weak {
+        color: #ff6b6b;
+    }
+    
+    .strength-text.medium {
+        color: #ffa500;
+    }
+    
+    .strength-text.strong {
+        color: #d4ff00;
+    }
+    
+    /* Password Requirements */
+    .password-requirements {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #888;
+    }
+    
+    .requirement {
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .requirement.met {
+        color: #d4ff00;
+    }
+    
+    .requirement-icon {
+        font-size: 14px;
+    }
+    
+    /* Password Match Indicator */
+    .password-match {
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+    }
+    
+    .password-match.show {
+        display: block;
+    }
+    
+    .password-match.match {
+        color: #d4ff00;
+    }
+    
+    .password-match.no-match {
+        color: #ff6b6b;
+    }
+    
+    /* Signup Button */
+    .signup-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        border: none;
+        border-radius: 10px;
+        color: #000;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+    }
+    
+    .signup-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(212, 255, 0, 0.4);
+    }
+    
+    .signup-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Divider */
+    .divider {
+        text-align: center;
+        margin: 25px 0;
+        position: relative;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: 45%;
+        height: 1px;
+        background: #333;
+    }
+    
+    .divider::before {
+        left: 0;
+    }
+    
+    .divider::after {
+        right: 0;
+    }
+    
+    .divider span {
+        background: #1a1a1a;
+        padding: 0 15px;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    /* Login Link */
+    .login-link {
+        text-align: center;
+        margin-top: 25px;
+        color: #aaa;
+        font-size: 15px;
+    }
+    
+    .login-link a {
+        color: #d4ff00;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s;
+    }
+    
+    .login-link a:hover {
+        color: #a8cc00;
+        text-decoration: underline;
+    }
+    
+    /* Flash Messages */
+    .flash-message {
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        text-align: center;
+    }
+    
+    .flash-error {
+        background: rgba(255, 107, 107, 0.1);
+        border: 1px solid #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .flash-success {
+        background: rgba(212, 255, 0, 0.1);
+        border: 1px solid #d4ff00;
+        color: #d4ff00;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Particle Background -->
+<div class="particles" id="particles"></div>
+
+<!-- Signup Section -->
+<section class="signup-section">
+    <div class="signup-container">
+        <!-- Logo -->
+        <div class="signup-logo">
+            <div class="logo-icon">
+                <img src="/static/images/eventhub-logo.png" alt="EventHub Logo">
+            </div>
+            <h1 class="signup-title">Create Account</h1>
+            <p class="signup-subtitle">Join EventHub and never miss an event!</p>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Signup Form -->
+        <form class="signup-form" method="POST" action="/signup" id="signupForm">
+            <div class="form-group">
+                <label class="form-label">Full Name <span class="required">*</span></label>
+                <input 
+                    type="text" 
+                    name="name" 
+                    class="form-input" 
+                    placeholder="Enter your full name"
+                    required
+                >
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Roll Number <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        name="roll_no" 
+                        class="form-input" 
+                        placeholder="24CSE001"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number <span class="required">*</span></label>
+                    <input 
+                        type="tel" 
+                        name="phone" 
+                        class="form-input" 
+                        placeholder="9876543210"
+                        pattern="[0-9]{10}"
+                        required
+                    >
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email Address(Official Mail Only) <span class="required">*</span></label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    class="form-input" 
+                    placeholder="your.email@example.com"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password <span class="required">*</span></label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    class="form-input" 
+                    placeholder="Create a strong password"
+                    id="password"
+                    required
+                >
+                <div class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+                <span class="strength-text" id="strengthText"></span>
+                
+                <div class="password-requirements">
+                    <div class="requirement" id="req-length">
+                        <span class="requirement-icon">○</span>
+                        <span>At least 8 characters</span>
+                    </div>
+                    <div class="requirement" id="req-uppercase">
+                        <span class="requirement-icon">○</span>
+                        <span>One uppercase letter</span>
+                    </div>
+                    <div class="requirement" id="req-lowercase">
+                        <span class="requirement-icon">○</span>
+                        <span>One lowercase letter</span>
+                    </div>
+                    <div class="requirement" id="req-number">
+                        <span class="requirement-icon">○</span>
+                        <span>One number</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Confirm Password <span class="required">*</span></label>
+                <input 
+                    type="password" 
+                    name="confirm_password" 
+                    class="form-input" 
+                    placeholder="Re-enter your password"
+                    id="confirmPassword"
+                    required
+                >
+                <span class="password-match" id="matchIndicator"></span>
+            </div>
+            
+            <button type="submit" class="signup-btn" id="submitBtn">Create Account</button>
+        </form>
+        
+        <div class="divider">
+            <span>OR</span>
+        </div>
+        
+        <div class="login-link">
+            Already have an account? <a href="/login">Login here</a>
+        </div>
+    </div>
+</section>
+
+<script>
+// Particle Generator
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+        container.appendChild(particle);
+    }
+}
+
+// Password Strength Checker
+const passwordInput = document.getElementById('password');
+const strengthBar = document.getElementById('strengthBar');
+const strengthText = document.getElementById('strengthText');
+const confirmPasswordInput = document.getElementById('confirmPassword');
+const matchIndicator = document.getElementById('matchIndicator');
+const submitBtn = document.getElementById('submitBtn');
+
+// Requirements elements
+const reqLength = document.getElementById('req-length');
+const reqUppercase = document.getElementById('req-uppercase');
+const reqLowercase = document.getElementById('req-lowercase');
+const reqNumber = document.getElementById('req-number');
+
+passwordInput.addEventListener('input', function() {
+    const password = this.value;
+    let strength = 0;
+    
+    // Check requirements
+    const hasLength = password.length >= 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    
+    // Update requirement indicators
+    updateRequirement(reqLength, hasLength);
+    updateRequirement(reqUppercase, hasUppercase);
+    updateRequirement(reqLowercase, hasLowercase);
+    updateRequirement(reqNumber, hasNumber);
+    
+    // Calculate strength
+    if (hasLength) strength++;
+    if (hasUppercase) strength++;
+    if (hasLowercase) strength++;
+    if (hasNumber) strength++;
+    
+    // Update strength bar
+    strengthBar.className = 'strength-bar';
+    strengthText.className = 'strength-text';
+    
+    if (strength === 0) {
+        strengthBar.classList.add('weak');
+        strengthText.textContent = '';
+    } else if (strength <= 2) {
+        strengthBar.classList.add('weak');
+        strengthText.classList.add('weak');
+        strengthText.textContent = 'Weak password';
+    } else if (strength === 3) {
+        strengthBar.classList.add('medium');
+        strengthText.classList.add('medium');
+        strengthText.textContent = 'Medium strength';
+    } else {
+        strengthBar.classList.add('strong');
+        strengthText.classList.add('strong');
+        strengthText.textContent = 'Strong password!';
+    }
+    
+    checkPasswordMatch();
+});
+
+function updateRequirement(element, met) {
+    const icon = element.querySelector('.requirement-icon');
+    if (met) {
+        element.classList.add('met');
+        icon.textContent = '✓';
+    } else {
+        element.classList.remove('met');
+        icon.textContent = '○';
+    }
+}
+
+// Password Match Checker
+confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+
+function checkPasswordMatch() {
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    
+    if (confirmPassword.length === 0) {
+        matchIndicator.classList.remove('show');
+        return;
+    }
+    
+    matchIndicator.classList.add('show');
+    
+    if (password === confirmPassword) {
+        matchIndicator.className = 'password-match show match';
+        matchIndicator.textContent = '✓ Passwords match';
+    } else {
+        matchIndicator.className = 'password-match show no-match';
+        matchIndicator.textContent = '✗ Passwords do not match';
+    }
+}
+
+// Form Validation
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+        return false;
+    }
+    
+    // Check password strength
+    const hasLength = password.length >= 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    
+    if (!hasLength || !hasUppercase || !hasLowercase || !hasNumber) {
+        e.preventDefault();
+        alert('Please create a stronger password that meets all requirements!');
+        return false;
+    }
+});
+
+window.addEventListener('load', createParticles);
+</script>
+
+{% endblock %}

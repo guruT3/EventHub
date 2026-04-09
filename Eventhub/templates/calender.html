@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block title %}Event Calendar - EventHub{% endblock %}
+
+{% block content %}
+<style>
+    /* Hero Section */
+    .calendar-hero {
+        text-align: center;
+        padding: 80px 20px 40px;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    }
+    
+    .calendar-hero h1 {
+        font-size: 56px;
+        margin-bottom: 15px;
+        background: linear-gradient(90deg, #ffffff, #d4ff00, #ffffff);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine 3s linear infinite;
+    }
+    
+    @keyframes shine {
+        to { background-position: 200% center; }
+    }
+    
+    .calendar-subtitle {
+        font-size: 20px;
+        color: #888;
+        margin-bottom: 30px;
+    }
+    
+    /* Timeline Container */
+    .timeline-container {
+        max-width: 1200px;
+        margin: 80px auto;
+        padding: 0 50px 100px;
+        position: relative;
+    }
+    
+    /* Vertical Line */
+    .timeline-line {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(180deg, #d4ff00, #333);
+        transform: translateX(-50%);
+    }
+    
+    /* Timeline Item */
+    .timeline-item {
+        position: relative;
+        margin-bottom: 100px;
+        opacity: 0;
+        transform: translateY(50px);
+        transition: all 0.6s ease;
+    }
+    
+    .timeline-item.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    /* Left Side Event */
+    .timeline-item.left {
+        padding-right: calc(50% + 50px);
+    }
+    
+    .timeline-item.left .event-card {
+        margin-left: auto;
+    }
+    
+    /* Right Side Event */
+    .timeline-item.right {
+        padding-left: calc(50% + 50px);
+    }
+    
+    /* Center Dot */
+    .timeline-dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 25px;
+        height: 25px;
+        background: #d4ff00;
+        border-radius: 50%;
+        border: 5px solid #000;
+        z-index: 2;
+        box-shadow: 0 0 20px rgba(212, 255, 0, 0.5);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+        50% { transform: translate(-50%, -50%) scale(1.2); }
+    }
+    
+    /* Connecting Line to Event */
+    .timeline-connector {
+        position: absolute;
+        top: 50%;
+        height: 3px;
+        background: #d4ff00;
+        z-index: 1;
+    }
+    
+    .timeline-item.left .timeline-connector {
+        right: 50%;
+        width: 50px;
+        transform: translateY(-50%);
+    }
+    
+    .timeline-item.right .timeline-connector {
+        left: 50%;
+        width: 50px;
+        transform: translateY(-50%);
+    }
+    
+    /* Event Card */
+    .event-card {
+        background: #1a1a1a;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid #333;
+        transition: all 0.4s;
+        max-width: 500px;
+    }
+    
+    .event-card:hover {
+        border-color: #d4ff00;
+        transform: scale(1.05);
+        box-shadow: 0 20px 50px rgba(212, 255, 0, 0.3);
+    }
+    
+    /* Event Image */
+    .event-image {
+        width: 100%;
+        height: 220px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .event-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s;
+    }
+    
+    .event-card:hover .event-image img {
+        transform: scale(1.1);
+    }
+    
+    .event-status {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 8px 18px;
+        background: #d4ff00;
+        color: #000;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    
+    .event-status.upcoming {
+        background: #d4ff00;
+        color: #000;
+    }
+    
+    .event-status.ongoing {
+        background: #ff6b6b;
+        color: #fff;
+        animation: blink 1.5s infinite;
+    }
+    
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+    
+    .event-status.completed {
+        background: #888;
+        color: #fff;
+    }
+    
+    /* Event Content */
+    .event-content {
+        padding: 25px;
+    }
+    
+    .event-date-badge {
+        display: inline-block;
+        background: rgba(212, 255, 0, 0.1);
+        border: 1px solid #d4ff00;
+        padding: 8px 15px;
+        border-radius: 8px;
+        color: #d4ff00;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    
+    .event-title {
+        font-size: 26px;
+        color: #fff;
+        margin-bottom: 12px;
+        font-weight: bold;
+    }
+    
+    .event-description {
+        color: #aaa;
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+    
+    .event-meta {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #888;
+        font-size: 14px;
+    }
+    
+    .meta-icon {
+        font-size: 18px;
+    }
+    
+    .event-btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        color: #000;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    
+    .event-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(212, 255, 0, 0.4);
+    }
+    
+    /* Month Divider */
+    .month-divider {
+        text-align: center;
+        margin: 80px 0 60px;
+        position: relative;
+    }
+    
+    .month-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        color: #000;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 10px 30px rgba(212, 255, 0, 0.3);
+        position: relative;
+        z-index: 2;
+    }
+    
+    /* Scroll Progress Indicator */
+    .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #d4ff00, #a8cc00);
+        z-index: 1000;
+        transition: width 0.2s;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .timeline-line {
+            left: 30px;
+        }
+        
+        .timeline-item.left,
+        .timeline-item.right {
+            padding-left: 80px;
+            padding-right: 20px;
+        }
+        
+        .timeline-dot {
+            left: 30px;
+        }
+        
+        .timeline-connector {
+            left: 30px !important;
+            right: auto !important;
+        }
+    }
+</style>
+
+<!-- Scroll Progress Bar -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Hero Section -->
+<section class="calendar-hero">
+    <h1>Event Calendar</h1>
+    <p class="calendar-subtitle">Your roadmap to amazing campus events</p>
+</section>
+
+<!-- Timeline Container -->
+<div class="timeline-container">
+    <!-- Vertical Line -->
+    <div class="timeline-line"></div>
+    
+    <!-- January Events -->
+    <div class="month-divider">
+        <span class="month-badge">January 2025</span>
+    </div>
+    
+    <!-- Event 1 - Left -->
+    <div class="timeline-item left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-connector"></div>
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/calender/aimlhack.avif" alt="AI Hackathon">
+                <span class="event-status upcoming">Ended</span>
+            </div>
+            <div class="event-content">
+                <span class="event-date-badge">📅 January 15, 2025</span>
+                <h3 class="event-title">AI/ML Hackathon 2025</h3>
+                <p class="event-description">
+                    48-hour coding marathon focusing on AI and Machine Learning solutions. 
+                    Build innovative projects and win amazing prizes!
+                </p>
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏰</span>
+                        <span>9:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>Smart Class 1 and 2</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🏆</span>
+                        <span>₹50,000 Prize</span>
+                    </div>
+                </div>
+             <a href="/events" class="event-btn">Register Now</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Event 2 - Right -->
+    <div class="timeline-item right">
+        <div class="timeline-dot"></div>
+        <div class="timeline-connector"></div>
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/calender/fullstack.jpg" alt="Web Development">
+                <span class="event-status upcoming">Ended</span>
+            </div>
+            <div class="event-content">
+                <span class="event-date-badge">📅 January 20, 2025</span>
+                <h3 class="event-title">Full Stack Web Development</h3>
+                <p class="event-description">
+                    Comprehensive workshop on modern web development using React, Node.js, 
+                    and MongoDB. Hands-on project included!
+                </p>
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏰</span>
+                        <span>2:00 PM - 5:00 PM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>Central Library</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">👥</span>
+                        <span>100 Seats</span>
+                    </div>
+                </div>
+                <a href="/events" class="event-btn">Register Now</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Event 3 - Left -->
+    <div class="timeline-item left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-connector"></div>
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/calender/cnight.webp" alt="Cultural Night">
+                <span class="event-status upcoming">Ended</span>
+            </div>
+            <div class="event-content">
+                <span class="event-date-badge">📅 January 25, 2025</span>
+                <h3 class="event-title">Cultural Night - Sangam</h3>
+                <p class="event-description">
+                    An evening of music, dance, and drama celebrating diverse cultures. 
+                    Performances by talented students from across departments.
+                </p>
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏰</span>
+                        <span>6:00 PM - 10:00 PM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>Rang Mancha</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🎭</span>
+                        <span>15+ Performances</span>
+                    </div>
+                </div>
+                <a href="/events" class="event-btn">Register Now</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- February Events -->
+    <div class="month-divider">
+        <span class="month-badge">February 2025</span>
+    </div>
+    
+    <!-- Event 4 - Right -->
+    <div class="timeline-item right">
+        <div class="timeline-dot"></div>
+        <div class="timeline-connector"></div>
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/pngtree-textured-brush-watercolor-cricket-championship-png-image_3620226.jpg" alt="Sports Tournament">
+                <span class="event-status upcoming">Upcoming</span>
+            </div>
+            <div class="event-content">
+                <span class="event-date-badge">📅 February 5, 2025</span>
+                <h3 class="event-title">Inter-College Cricket Tournament</h3>
+                <p class="event-description">
+                    Annual cricket championship featuring teams from 12 colleges. 
+                    Compete for the championship trophy and glory!
+                </p>
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏰</span>
+                        <span>8:00 AM - 5:00 PM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>Sports Ground</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🏆</span>
+                        <span>Championship Cup</span>
+                    </div>
+                </div>
+                <a href="/events" class="event-btn">Register Now</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Event 5 - Left -->
+    <div class="timeline-item left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-connector"></div>
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/fest/shrujan.JCi2vut8.png" alt="Tech Fest">
+                <span class="event-status upcoming">Upcoming</span>
+            </div>
+            <div class="event-content">
+                <span class="event-date-badge">📅 February 15-17, 2025</span>
+                <h3 class="event-title">Srujan - Tech Fest 2025</h3>
+                <p class="event-description">
+                    The biggest technical fest with 25+ events including coding competitions, 
+                    robotics, quizzes, and tech talks by industry experts.
+                </p>
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏰</span>
+                        <span>3 Days Event</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>Entire Campus</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🏆</span>
+                        <span>₹3 Lakh Prizes</span>
+                    </div>
+                </div>
+                <a href="/events" class="event-btn">View Details</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Event 6 - Right -->
+    <div class="timeline-item right">
+        <div class="timeline-dot"></div>
+        <div class="timeline-connector"></div>
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/calender/aiindustry.jpg" alt="Guest Lecture">
+                <span class="event-status upcoming">Upcoming</span>
+            </div>
+            <div class="event-content">
+                <span class="event-date-badge">📅 February 28, 2025</span>
+                <h3 class="event-title">Industry Expert Talk - AI in Healthcare</h3>
+                <p class="event-description">
+                    Renowned AI researcher  discusses the revolutionary 
+                    applications of AI in modern healthcare systems.
+                </p>
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏰</span>
+                        <span>3:00 PM - 5:00 PM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>Mega Auditorium</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🎤</span>
+                        <span>Guest Speaker</span>
+                    </div>
+                </div>
+                <a href="/events" class="event-btn">Register Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Scroll Animation - Reveal timeline items on scroll
+function revealOnScroll() {
+    const items = document.querySelectorAll('.timeline-item');
+    const windowHeight = window.innerHeight;
+    
+    items.forEach(item => {
+        const itemTop = item.getBoundingClientRect().top;
+        const revealPoint = windowHeight * 0.75;
+        
+        if (itemTop < revealPoint) {
+            item.classList.add('visible');
+        }
+    });
+}
+
+// Scroll Progress Bar
+function updateScrollProgress() {
+    const scrollProgress = document.getElementById('scrollProgress');
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const progress = (scrollTop / scrollHeight) * 100;
+    scrollProgress.style.width = progress + '%';
+}
+
+// Event Listeners
+window.addEventListener('scroll', () => {
+    revealOnScroll();
+    updateScrollProgress();
+});
+
+// Initial check
+window.addEventListener('load', () => {
+    revealOnScroll();
+    updateScrollProgress();
+});
+</script>
+
+{% endblock %}

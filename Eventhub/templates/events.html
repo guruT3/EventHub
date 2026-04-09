@@ -1,0 +1,604 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Events - EventHub{% endblock %}
+
+{% block content %}
+<style>
+    /* Hero Section */
+    .events-hero {
+        text-align: center;
+        padding: 80px 20px 40px;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    }
+    
+    .events-hero h1 {
+        font-size: 56px;
+        margin-bottom: 15px;
+        background: linear-gradient(90deg, #ffffff, #d4ff00, #ffffff);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine 3s linear infinite;
+    }
+    
+    @keyframes shine {
+        to { background-position: 200% center; }
+    }
+    
+    .events-subtitle {
+        font-size: 20px;
+        color: #888;
+        margin-bottom: 30px;
+    }
+    
+    /* Search Section */
+    .search-section {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 0 50px;
+    }
+    
+    .search-bar {
+        display: flex;
+        gap: 15px;
+        background: #1a1a1a;
+        padding: 15px;
+        border-radius: 15px;
+        border: 2px solid #333;
+    }
+    
+    .search-input {
+        flex: 1;
+        padding: 15px 20px;
+        background: #0f0f0f;
+        border: 2px solid #333;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: #d4ff00;
+    }
+    
+    .search-btn {
+        padding: 15px 40px;
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        border: none;
+        border-radius: 10px;
+        color: #000;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(212, 255, 0, 0.4);
+    }
+    
+    /* Filter Section */
+    .filter-section {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 50px;
+    }
+    
+    .filter-tabs {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .filter-tab {
+        padding: 12px 25px;
+        background: #1a1a1a;
+        border: 2px solid #333;
+        border-radius: 25px;
+        color: #aaa;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .filter-tab:hover,
+    .filter-tab.active {
+        background: #d4ff00;
+        color: #000;
+        border-color: #d4ff00;
+    }
+    
+    /* Events Grid */
+    .events-section {
+        max-width: 1400px;
+        margin: 60px auto;
+        padding: 0 50px 80px;
+    }
+    
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 30px;
+    }
+    
+    .event-card {
+        background: #1a1a1a;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid #333;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-8px);
+        border-color: #d4ff00;
+        box-shadow: 0 15px 40px rgba(212, 255, 0, 0.3);
+    }
+    
+    .event-image {
+        width: 100%;
+        height: 200px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .event-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .event-card:hover .event-image img {
+        transform: scale(1.1);
+    }
+    
+    .event-category {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        padding: 8px 16px;
+        background: #d4ff00;
+        color: #000;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    
+    .event-category.technical {
+        background: #667eea;
+        color: #fff;
+    }
+    
+    .event-category.cultural {
+        background: #f093fb;
+        color: #fff;
+    }
+    
+    .event-category.sports {
+        background: #4facfe;
+        color: #fff;
+    }
+    
+    .event-category.workshop {
+        background: #43e97b;
+        color: #000;
+    }
+    
+    .event-category.seminar {
+        background: #fa709a;
+        color: #fff;
+    }
+    
+    .event-category.hackathon {
+        background: #d4ff00;
+        color: #000;
+    }
+    
+    .event-content {
+        padding: 25px;
+    }
+    
+    .event-club {
+        display: inline-block;
+        padding: 6px 12px;
+        background: rgba(212, 255, 0, 0.1);
+        border: 1px solid #d4ff00;
+        border-radius: 6px;
+        color: #d4ff00;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+    
+    .event-title {
+        font-size: 24px;
+        color: #fff;
+        margin-bottom: 10px;
+        font-weight: bold;
+        line-height: 1.3;
+    }
+    
+    .event-date {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .event-description {
+        color: #aaa;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .event-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-rules,
+    .btn-register {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-rules {
+        background: transparent;
+        border: 2px solid #d4ff00;
+        color: #d4ff00;
+    }
+    
+    .btn-rules:hover {
+        background: #d4ff00;
+        color: #000;
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        color: #000;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(212, 255, 0, 0.4);
+    }
+    
+    /* Rules Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .modal-content {
+        background: #1a1a1a;
+        margin: 5% auto;
+        padding: 40px;
+        border: 2px solid #d4ff00;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 600px;
+        animation: slideDown 0.3s;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    
+    @keyframes slideDown {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #333;
+    }
+    
+    .modal-title {
+        font-size: 28px;
+        color: #d4ff00;
+        font-weight: bold;
+    }
+    
+    .close-btn {
+        font-size: 35px;
+        color: #888;
+        cursor: pointer;
+        transition: color 0.3s;
+        line-height: 1;
+    }
+    
+    .close-btn:hover {
+        color: #d4ff00;
+    }
+    
+    .modal-body {
+        color: #ccc;
+        font-size: 16px;
+        line-height: 1.8;
+    }
+    
+    .modal-body h3 {
+        color: #fff;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+    
+    .modal-body ul {
+        padding-left: 25px;
+        margin-bottom: 15px;
+    }
+    
+    .modal-body li {
+        margin-bottom: 8px;
+    }
+    
+    /* No Results */
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: #888;
+    }
+    
+    .no-results-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+    }
+    
+    .no-results-text {
+        font-size: 20px;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="events-hero">
+    <h1>Browse Events</h1>
+    <p class="events-subtitle">Discover amazing events happening on campus</p>
+</section>
+
+<!-- Search Section -->
+<section class="search-section">
+    <div class="search-bar">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search events by name, category, or club...">
+        <button class="search-btn" onclick="searchEvents()">🔍 Search</button>
+    </div>
+</section>
+
+<!-- Filter Section -->
+<section class="filter-section">
+    <div class="filter-tabs">
+        <div class="filter-tab active" onclick="filterEvents('all')">All Events</div>
+        <div class="filter-tab" onclick="filterEvents('technical')">Technical</div>
+        <div class="filter-tab" onclick="filterEvents('cultural')">Cultural</div>
+        <div class="filter-tab" onclick="filterEvents('sports')">Sports</div>
+        <div class="filter-tab" onclick="filterEvents('workshop')">Workshops</div>
+        <div class="filter-tab" onclick="filterEvents('seminar')">Seminars</div>
+        <div class="filter-tab" onclick="filterEvents('hackathon')">Hackathons</div>
+    </div>
+</section>
+
+<!-- Events Grid -->
+<section class="events-section">
+    <div class="events-grid" id="eventsGrid">
+        {% if events %}
+            {% for event in events %}
+            <div class="event-card" data-category="{{ event.category }}">
+                <div class="event-image">
+                    <img src="{{ event.event_image }}" alt="{{ event.event_name }}">
+                    <span class="event-category {{ event.category }}">{{ event.category|title }}</span>
+                </div>
+                <div class="event-content">
+                    <span class="event-club">Sponsored by: {{ event.sponsor_club }}</span>
+                    <h3 class="event-title">{{ event.event_name }}</h3>
+                    <p class="event-date">
+                        📅 {{ event.event_date.strftime('%B %d, %Y') if event.event_date else 'TBA' }} | 
+                        ⏰ {{ event.event_time[:5] if event.event_time else 'TBA' }}
+                    </p>
+                    <p class="event-description">
+                        {{ event.description }}
+                    </p>
+                    <div class="event-actions">
+                        <button class="btn-rules" onclick="showRules('{{ event.event_name }}', '{{ event.category }}', `{{ event.rules|safe }}`)">View Rules</button>
+                        <a href="/apply/{{ event.id }}" class="btn-register">Register Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-results">
+                <div class="no-results-icon">📭</div>
+                <div class="no-results-text">No events available at the moment. Check back soon!</div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle">Event Rules</h2>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Rules will be inserted here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function filterEvents(category) {
+    const cards = document.querySelectorAll('.event-card');
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    cards.forEach(card => {
+        card.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+    });
+}
+
+function searchEvents() {
+    const term = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.event-card').forEach(card => {
+        const title    = card.querySelector('.event-title').textContent.toLowerCase();
+        const club     = card.querySelector('.event-club').textContent.toLowerCase();
+        const category = card.dataset.category.toLowerCase();
+        card.style.display = (title.includes(term) || club.includes(term) || category.includes(term)) ? 'block' : 'none';
+    });
+}
+
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') searchEvents();
+});
+
+function showRules(eventName, category, rules) {
+    document.getElementById('modalTitle').textContent = eventName + ' - Rules & Guidelines';
+    const body = document.getElementById('modalBody');
+    body.innerHTML = (rules && rules.trim() !== '')
+        ? `<div style="color:#ccc;font-size:16px;line-height:1.8;white-space:pre-wrap;">${rules}</div>`
+        : getRulesByCategory(category);
+    document.getElementById('rulesModal').style.display = 'block';
+}
+
+function getRulesByCategory(category) {
+    const rules = {
+        hackathon: `
+            <h3>Eligibility</h3><ul>
+            <li>Open to all college students</li>
+            <li>Team size: 2–4 members</li>
+            <li>One team per participant</li></ul>
+            <h3>Competition Rules</h3><ul>
+            <li>48-hour continuous coding marathon</li>
+            <li>Original code only — plagiarism leads to disqualification</li>
+            <li>All projects must be submitted before deadline</li>
+            <li>Mentors available for guidance throughout</li></ul>
+            <h3>Judging Criteria</h3><ul>
+            <li>Innovation and creativity (30%)</li>
+            <li>Technical implementation (30%)</li>
+            <li>Presentation and demo (20%)</li>
+            <li>Practicality and impact (20%)</li></ul>`,
+        workshop: `
+            <h3>Registration</h3><ul>
+            <li>Individual participation only</li>
+            <li>Limited seats — first come, first served</li>
+            <li>Bring your own laptop</li></ul>
+            <h3>Requirements</h3><ul>
+            <li>Basic programming knowledge recommended</li>
+            <li>Install required software before the workshop</li>
+            <li>Active participation mandatory</li></ul>
+            <h3>Certificate</h3><ul>
+            <li>Attendance certificate provided</li>
+            <li>Minimum 80% attendance required</li>
+            <li>Complete the hands-on project</li></ul>`,
+        cultural: `
+            <h3>Participation</h3><ul>
+            <li>Solo, duo, or group performances allowed</li>
+            <li>Maximum team size: 10 members</li>
+            <li>Multiple event participation allowed</li></ul>
+            <h3>Performance Rules</h3><ul>
+            <li>Time limit: 5–7 minutes per performance</li>
+            <li>Props and costumes allowed</li>
+            <li>Vulgarity or offensive content prohibited</li>
+            <li>Background music to be submitted 2 days prior</li></ul>
+            <h3>Judging</h3><ul>
+            <li>Creativity and originality (40%)</li>
+            <li>Stage presence and confidence (30%)</li>
+            <li>Execution and timing (30%)</li></ul>`,
+        sports: `
+            <h3>Team Formation</h3><ul>
+            <li>Register your team before the deadline</li>
+            <li>Substitutes allowed (up to 3 players)</li></ul>
+            <h3>Tournament Rules</h3><ul>
+            <li>Standard sport rules apply</li>
+            <li>Referees' decision is final</li>
+            <li>Proper sports attire mandatory</li>
+            <li>Unsportsmanlike conduct leads to disqualification</li></ul>
+            <h3>Schedule</h3><ul>
+            <li>Fixtures announced 3 days prior</li>
+            <li>Report 30 minutes before match</li>
+            <li>Walkover if team absent for 15+ minutes</li></ul>`,
+        seminar: `
+            <h3>Attendance</h3><ul>
+            <li>Open to all students</li>
+            <li>Register to confirm your seat</li>
+            <li>Entry on first-come, first-served basis</li></ul>
+            <h3>Guidelines</h3><ul>
+            <li>Arrive 15 minutes before start time</li>
+            <li>Maintain silence during the session</li>
+            <li>Q&A session at the end</li></ul>
+            <h3>Prohibited</h3><ul>
+            <li>Late entry after session starts</li>
+            <li>Mobile phones must be on silent</li>
+            <li>Leaving before session ends</li></ul>`,
+        technical: `
+            <h3>General Rules</h3><ul>
+            <li>Valid student ID required</li>
+            <li>Individual or team participation based on event</li>
+            <li>Register before the deadline</li></ul>
+            <h3>Code of Conduct</h3><ul>
+            <li>Professional behavior expected</li>
+            <li>No cheating or unfair means</li>
+            <li>Respect organizers and fellow participants</li></ul>`
+    };
+    return rules[category] || `
+        <h3>General Guidelines</h3><ul>
+        <li>Register before the deadline</li>
+        <li>Bring your college ID</li>
+        <li>Follow all instructions from organizers</li>
+        <li>Maintain decorum throughout the event</li></ul>`;
+}
+
+function closeModal() {
+    document.getElementById('rulesModal').style.display = 'none';
+}
+
+window.onclick = function(e) {
+    const modal = document.getElementById('rulesModal');
+    if (e.target === modal) modal.style.display = 'none';
+}
+</script>
+
+{% endblock %}

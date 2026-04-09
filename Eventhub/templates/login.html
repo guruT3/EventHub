@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Login - EventHub{% endblock %}
+
+{% block content %}
+<style>
+    /* Particle Background */
+    .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+    
+    .particle {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: #d4ff00;
+        border-radius: 50%;
+        animation: float 8s infinite;
+        opacity: 0.4;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) translateX(0); }
+        50% { transform: translateY(-80px) translateX(40px); }
+    }
+    
+    /* Login Section */
+    .login-section {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 60px 20px;
+    }
+    
+    .login-container {
+        background: #1a1a1a;
+        padding: 50px 40px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 20px 60px rgba(212, 255, 0, 0.1);
+        border: 2px solid #333;
+        animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Logo Section */
+    .login-logo {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .logo-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 15px;
+    }
+    
+    .logo-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .login-title {
+        font-size: 32px;
+        color: #fff;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    
+    .login-subtitle {
+        color: #888;
+        font-size: 16px;
+    }
+    
+    /* Form Styles */
+    .login-form {
+        margin-top: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        color: #ccc;
+        font-size: 15px;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 15px;
+        background: #0f0f0f;
+        border: 2px solid #333;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: #d4ff00;
+        background: #1a1a1a;
+    }
+    
+    .form-input::placeholder {
+        color: #666;
+    }
+    
+    /* Remember Me & Forgot Password */
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #aaa;
+        font-size: 14px;
+    }
+    
+    .remember-me input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .forgot-password {
+        color: #d4ff00;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s;
+    }
+    
+    .forgot-password:hover {
+        color: #a8cc00;
+    }
+    
+    /* Login Button */
+    .login-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        border: none;
+        border-radius: 10px;
+        color: #000;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+    }
+    
+    .login-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(212, 255, 0, 0.4);
+    }
+    
+    /* Divider */
+    .divider {
+        text-align: center;
+        margin: 25px 0;
+        position: relative;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: 45%;
+        height: 1px;
+        background: #333;
+    }
+    
+    .divider::before {
+        left: 0;
+    }
+    
+    .divider::after {
+        right: 0;
+    }
+    
+    .divider span {
+        background: #1a1a1a;
+        padding: 0 15px;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    /* Signup Link */
+    .signup-link {
+        text-align: center;
+        margin-top: 25px;
+        color: #aaa;
+        font-size: 15px;
+    }
+    
+    .signup-link a {
+        color: #d4ff00;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s;
+    }
+    
+    .signup-link a:hover {
+        color: #a8cc00;
+        text-decoration: underline;
+    }
+    
+    /* Flash Messages */
+    .flash-message {
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        text-align: center;
+    }
+    
+    .flash-error {
+        background: rgba(255, 107, 107, 0.1);
+        border: 1px solid #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .flash-success {
+        background: rgba(212, 255, 0, 0.1);
+        border: 1px solid #d4ff00;
+        color: #d4ff00;
+    }
+</style>
+
+<!-- Particle Background -->
+<div class="particles" id="particles"></div>
+
+<!-- Login Section -->
+<section class="login-section">
+    <div class="login-container">
+        <!-- Logo -->
+        <div class="login-logo">
+            <div class="logo-icon">
+                <img src="/static/images/WhatsApp Image 2025-12-20 at 11.26.01 AM.jpeg" alt="EventHub Logo">
+            </div>
+            <h1 class="login-title">Welcome Back!</h1>
+            <p class="login-subtitle">Login to access your EventHub account</p>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Login Form -->
+        <form class="login-form" method="POST" action="/login">
+            <div class="form-group">
+                <label class="form-label">Email Address(Use official mail only)</label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    class="form-input" 
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    class="form-input" 
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+            
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember">
+                    <span>Remember me</span>
+                </label>
+                <a href="/forgot-password" class="forgot-password">Forgot Password?</a>
+            </div>
+            
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        
+        <div class="divider">
+            <span>OR</span>
+        </div>
+        
+        <div class="signup-link">
+            Don't have an account? <a href="/signup">Sign up here</a>
+        </div>
+    </div>
+</section>
+
+<script>
+// Particle Generator
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+        container.appendChild(particle);
+    }
+}
+window.addEventListener('load', createParticles);
+
+// Email Validation Popup
+(function () {
+    const emailInput = document.querySelector('input[name="email"]');
+    if (!emailInput) return;
+
+    // Create popup element
+    const popup = document.createElement('div');
+    popup.id = 'email-popup';
+    popup.style.cssText = `
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        background: #1a1a1a;
+        border: 1px solid #ff6b6b;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 13px;
+        color: #ff6b6b;
+        z-index: 999;
+        min-width: 260px;
+        animation: popIn 0.18s ease;
+        align-items: flex-start;
+        gap: 8px;
+    `;
+    popup.innerHTML = `
+        <svg style="flex-shrink:0;width:16px;height:16px;margin-top:2px" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="7" stroke="#ff6b6b" stroke-width="1.5"/>
+            <path d="M8 4.5v4" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="8" cy="11" r="0.8" fill="#ff6b6b"/>
+        </svg>
+        <div>
+            <strong style="display:block;font-size:13px;">Invalid email format</strong>
+            <span id="email-popup-hint" style="font-size:12px;color:#aaa;"></span>
+        </div>
+    `;
+
+    // Add keyframe animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #email-popup { display: none; }
+        #email-popup.show { display: flex !important; }
+    `;
+    document.head.appendChild(style);
+
+    // Wrap input for positioning
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'relative';
+    emailInput.parentNode.insertBefore(wrapper, emailInput);
+    wrapper.appendChild(emailInput);
+    wrapper.appendChild(popup);
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function getHint(val) {
+        if (!val.includes('@'))
+            return 'Missing "@" symbol — e.g. name@college.edu';
+        const parts = val.split('@');
+        if (!parts[1] || !parts[1].includes('.'))
+            return 'Missing domain — e.g. name@college.edu';
+        if (parts[1].endsWith('.'))
+            return 'Domain is incomplete — e.g. name@college.edu';
+        return 'Please use a valid official email address.';
+    }
+
+    function showPopup(val) {
+        document.getElementById('email-popup-hint').textContent = getHint(val);
+        popup.classList.add('show');
+        emailInput.style.borderColor = '#ff6b6b';
+    }
+
+    function hidePopup() {
+        popup.classList.remove('show');
+        emailInput.style.borderColor = '#333';
+    }
+
+    emailInput.addEventListener('blur', () => {
+        const val = emailInput.value.trim();
+        if (val && !emailRegex.test(val)) showPopup(val);
+        else hidePopup();
+    });
+
+    // Re-validate while typing if already showing error
+    emailInput.addEventListener('input', () => {
+        if (popup.classList.contains('show')) {
+            const val = emailInput.value.trim();
+            if (emailRegex.test(val)) hidePopup();
+            else document.getElementById('email-popup-hint').textContent = getHint(val);
+        }
+    });
+
+    // Block form submit if invalid
+    emailInput.closest('form').addEventListener('submit', (e) => {
+        const val = emailInput.value.trim();
+        if (!emailRegex.test(val)) {
+            e.preventDefault();
+            showPopup(val);
+            emailInput.focus();
+        }
+    });
+})();
+</script>
+
+{% endblock %}

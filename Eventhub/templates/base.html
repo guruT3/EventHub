@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EventHub{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Navbar Styles */
+        .navbar {
+            background-color: #000000;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .logo-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+        
+        .nav-container {
+            border: 2px solid #d4ff00;
+            border-radius: 50px;
+            padding: 5px 20px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 50px;
+            list-style: none;
+            align-items: center;
+        }
+        
+        .nav-links li {
+            position: relative;
+        }
+        
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 10px 0;
+            position: relative;
+            display: block;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 5px;
+            left: 0;
+            background-color: #d4ff00;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-links a:hover {
+            color: #d4ff00;
+        }
+        
+        /* Dropdown Styles */
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown > a {
+            display: flex;
+            align-items: center;
+        }
+        
+        .dropdown > a::after {
+            content: '+';
+            font-size: 22px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            position: static;
+            width: auto;
+            height: auto;
+            background: none;
+            margin-left: 10px;
+        }
+        
+        .dropdown:hover > a::after {
+            color: #d4ff00;
+            transform: rotate(45deg);
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #1a1a1a;
+            min-width: 200px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px 0;
+            margin-top: 10px;
+            z-index: 1000;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        .dropdown-content a {
+            color: #888;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .dropdown-content a::after {
+            display: none;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: #222;
+            color: #d4ff00;
+            padding-left: 25px;
+        }
+        
+        /* Profile Section */
+        .profile-section {
+            position: relative;
+        }
+        
+        .profile-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #d4ff00, #a8cc00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .profile-icon:hover {
+            border-color: #d4ff00;
+            transform: scale(1.05);
+        }
+        
+        .profile-avatar {
+            font-size: 22px;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        /* Profile Dropdown */
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background-color: #1a1a1a;
+            min-width: 320px;
+            border: 2px solid #d4ff00;
+            border-radius: 15px;
+            padding: 20px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(212, 255, 0, 0.2);
+        }
+        
+        .profile-section:hover .profile-dropdown {
+            display: block;
+        }
+        
+        .profile-header {
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 15px;
+        }
+        
+        .profile-avatar-large {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #d4ff00, #a8cc00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 32px;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .profile-name {
+            font-size: 20px;
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .profile-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #0f0f0f;
+            border-radius: 8px;
+        }
+        
+        .profile-info-icon {
+            font-size: 18px;
+            color: #d4ff00;
+        }
+        
+        .profile-info-label {
+            font-size: 12px;
+            color: #888;
+            display: block;
+        }
+        
+        .profile-info-value {
+            font-size: 14px;
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        .profile-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+        }
+        
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid #d4ff00;
+            border-radius: 8px;
+            color: #d4ff00;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        
+        .logout-btn:hover {
+            background: #d4ff00;
+            color: #000;
+        }
+        
+        /* Main Content */
+        .content {
+            flex: 1;
+            padding: 40px 50px;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background-color: #0f0f0f;
+            padding: 60px 80px 30px;
+            border-top: 1px solid #222;
+        }
+        
+        .footer-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 60px;
+            margin-bottom: 50px;
+        }
+        
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .footer-logo-icon {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .footer-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .footer-logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        
+        .footer-description {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 280px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background-color: #1a1a1a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background-color: #d4ff00;
+            color: #000;
+        }
+        
+        .footer-title {
+            color: #d4ff00;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .footer-links a {
+            color: #888;
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: #d4ff00;
+        }
+        
+        .contact-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .contact-description {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .contact-btn {
+            display: inline-block;
+            background: #d4ff00;
+            color: #000000;
+            padding: 14px 35px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+            width: fit-content;
+        }
+        
+        .contact-btn:hover {
+            background: #c4ef00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 255, 0, 0.3);
+        }
+        
+        .footer-bottom {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 30px;
+            border-top: 1px solid #222;
+        }
+        
+        .copyright {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .footer-bottom-links {
+            display: none;
+        }
+        
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: #d4ff00;
+            border: 2px solid #d4ff00;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .scroll-top:hover {
+            background: transparent;
+            color: #d4ff00;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon">
+                <img src="/static/images/WhatsApp Image 2025-12-20 at 11.26.01 AM.jpeg" alt="EventHub Logo">
+            </div>
+            <span class="logo-text">EventHub</span>
+        </div>
+        <div class="nav-wrapper">
+            <div class="nav-container">
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/about">About</a></li>
+                    <li class="dropdown">
+                        <a href="/events">Events</a>
+                        
+                    </li>
+                    <li><a href="/calender">Calender</a></li>
+                    {% if session.get('user_id') %}
+                    <!-- Profile section only shows when logged in -->
+                    {% else %}
+                    <li><a href="/login">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Profile Section (Only when logged in) -->
+        {% if session.get('user_id') %}
+        <div class="profile-section">
+            <div class="profile-icon">
+                <div class="profile-avatar">{{ session.get('user_name', 'U')[0].upper() }}</div>
+            </div>
+            
+            <div class="profile-dropdown">
+                <div class="profile-header">
+                    <div class="profile-avatar-large">{{ session.get('user_name', 'User')[0].upper() }}</div>
+                    <div class="profile-name">{{ session.get('user_name', 'User') }}</div>
+                </div>
+                
+                <div class="profile-info">
+                    <div class="profile-info-item">
+                        <span class="profile-info-icon">📧</span>
+                        <div>
+                            <span class="profile-info-label">Email</span>
+                            <div class="profile-info-value">{{ session.get('user_email', 'Not available') }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-info-item">
+                        <span class="profile-info-icon">🎓</span>
+                        <div>
+                            <span class="profile-info-label">Roll Number</span>
+                            <div class="profile-info-value">{{ session.get('user_roll', 'Not available') }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <a href="/logout" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </nav>
+
+    <!-- Main Content -->
+    <div class="content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-main">
+            <!-- Brand Section -->
+            <div class="footer-section footer-brand">
+                <div class="footer-logo">
+                    <span class="footer-logo-text">EventHub</span>
+                </div>
+                <p class="footer-description">
+                    EventHub is your ultimate college event management platform, streamlining event planning and participation for students and organizers.
+                </p>
+                <div class="social-links">
+                    <a href="#">in</a>
+                    <a href="#">▶</a>
+                </div>
+            </div>
+            
+            
+            
+            <!-- Essential -->
+            <div class="footer-section">
+                <h3 class="footer-title">Essential</h3>
+                <ul class="footer-links">
+                    <li><a href="/about">About Us</a></li>
+                    <li><a href="/services">Our Services</a></li>   
+                </ul>
+            </div>
+            
+            <!-- Get In Touch -->
+            <div class="footer-section contact-section">
+                <h3 class="footer-title">Get In Touch</h3>
+                <p class="contact-description">
+                    Have questions or need assistance? We're here to help you make your events successful!
+                </p>
+                <a href="/contact" class="contact-btn">Contact Us</a>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p class="copyright">Copyright & design by EventHub 2024. All Rights Reserved</p>
+        </div>
+    </footer>
+    
+    <!-- Scroll to Top Button -->
+    <div class="scroll-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑</div>
+</body>
+</html>

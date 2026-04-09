@@ -1,0 +1,1326 @@
+{% extends "base.html" %}
+
+{% block title %}EventHub - Never Miss a Campus Event{% endblock %}
+
+{% block content %}
+<style>
+
+    /* Particle Background */
+
+    .particles {
+
+        position: fixed;
+
+        top: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: 100%;
+
+        z-index: -1;
+
+        overflow: hidden;
+
+    }
+
+    
+
+    .particle {
+
+        position: absolute;
+
+        width: 4px;
+
+        height: 4px;
+
+        background: #d4ff00;
+
+        border-radius: 50%;
+
+        animation: float 6s infinite;
+
+        opacity: 0.6;
+
+    }
+
+    
+
+    @keyframes float {
+
+        0%, 100% { transform: translateY(0) translateX(0); }
+
+        50% { transform: translateY(-100px) translateX(50px); }
+
+    }
+
+    
+
+    /* Hero Section */
+
+    .hero {
+
+        text-align: center;
+
+        padding: 100px 20px 80px;
+
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+
+        position: relative;
+
+        overflow: hidden;
+
+    }
+
+    
+
+    .hero h1 {
+
+        font-size: 56px;
+
+        margin-bottom: 20px;
+
+        background: linear-gradient(90deg, #ffffff, #d4ff00, #ffffff);
+
+        background-size: 200% auto;
+
+        -webkit-background-clip: text;
+
+        -webkit-text-fill-color: transparent;
+
+        animation: shine 3s linear infinite;
+
+    }
+
+    
+
+    @keyframes shine {
+
+        to { background-position: 200% center; }
+
+    }
+
+    
+
+    .hero-subtitle {
+
+        font-size: 22px;
+
+        color: #888;
+
+        margin-bottom: 30px;
+
+    }
+
+    
+
+    .live-counter {
+
+        display: inline-block;
+
+        background: rgba(212, 255, 0, 0.1);
+
+        border: 2px solid #d4ff00;
+
+        padding: 15px 30px;
+
+        border-radius: 50px;
+
+        margin: 20px 0;
+
+        font-size: 20px;
+
+        animation: pulse 2s infinite;
+
+    }
+
+    
+
+    @keyframes pulse {
+
+        0%, 100% { transform: scale(1); }
+
+        50% { transform: scale(1.05); }
+
+    }
+
+    
+
+    .live-dot {
+
+        display: inline-block;
+
+        width: 10px;
+
+        height: 10px;
+
+        background: #ff0000;
+
+        border-radius: 50%;
+
+        margin-right: 10px;
+
+        animation: blink 1s infinite;
+
+    }
+
+    
+
+    @keyframes blink {
+
+        0%, 100% { opacity: 1; }
+
+        50% { opacity: 0.3; }
+
+    }
+
+    
+
+    .cta-buttons {
+
+        display: flex;
+
+        gap: 20px;
+
+        justify-content: center;
+
+        margin-top: 40px;
+
+    }
+
+    
+
+    .btn-primary, .btn-secondary {
+
+        padding: 18px 40px;
+
+        font-size: 18px;
+
+        font-weight: bold;
+
+        border-radius: 50px;
+
+        text-decoration: none;
+
+        transition: all 0.3s;
+
+        position: relative;
+
+        overflow: hidden;
+
+    }
+
+    
+
+    .btn-primary {
+
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+
+        color: #000;
+
+    }
+
+    
+
+    .btn-primary:hover {
+
+        transform: translateY(-5px);
+
+        box-shadow: 0 10px 30px rgba(212, 255, 0, 0.4);
+
+    }
+
+    
+
+    .btn-secondary {
+
+        background: transparent;
+
+        border: 2px solid #d4ff00;
+
+        color: #d4ff00;
+
+    }
+
+    
+
+    .btn-secondary:hover {
+
+        background: #d4ff00;
+
+        color: #000;
+
+    }
+
+    
+
+    /* Stats Counter */
+
+    .stats-row {
+
+        display: flex;
+
+        justify-content: center;
+
+        gap: 60px;
+
+        margin-top: 50px;
+
+    }
+
+    
+
+    .stat-item {
+
+        text-align: center;
+
+    }
+
+    
+
+    .stat-number {
+
+        font-size: 48px;
+
+        font-weight: bold;
+
+        color: #d4ff00;
+
+    }
+
+    
+
+    .stat-label {
+
+        font-size: 16px;
+
+        color: #888;
+
+        margin-top: 5px;
+
+    }
+
+    
+
+    /* Section Title */
+
+    .section {
+
+        padding: 80px 50px;
+
+        max-width: 1400px;
+
+        margin: 0 auto;
+
+    }
+
+    
+
+    .section-title {
+
+        font-size: 42px;
+
+        text-align: center;
+
+        margin-bottom: 50px;
+
+        position: relative;
+
+    }
+
+    
+
+    .section-title span {
+
+        background: linear-gradient(90deg, #d4ff00, #ffffff);
+
+        -webkit-background-clip: text;
+
+        -webkit-text-fill-color: transparent;
+
+    }
+
+    
+
+    /* Trending Events */
+
+    .events-grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+        gap: 30px;
+
+        margin-top: 40px;
+
+    }
+
+    
+
+    .event-card {
+
+        background: #1a1a1a;
+
+        border-radius: 15px;
+
+        overflow: hidden;
+
+        transition: all 0.3s;
+
+        position: relative;
+
+        cursor: pointer;
+
+    }
+
+    
+
+    .event-card:hover {
+
+        transform: translateY(-10px) rotateZ(2deg);
+
+        box-shadow: 0 15px 40px rgba(212, 255, 0, 0.3);
+
+    }
+
+    
+
+    .event-image {
+
+        width: 100%;
+
+        height: 200px;
+
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        font-size: 60px;
+
+        overflow: hidden;
+
+    }
+
+    
+
+    .event-image img {
+
+        width: 100%;
+
+        height: 100%;
+
+        object-fit: cover;
+
+        transition: transform 0.3s;
+
+    }
+
+    
+
+    .event-card:hover .event-image img {
+
+        transform: scale(1.1);
+
+    }
+
+    
+
+    .event-badge {
+
+        position: absolute;
+
+        top: 15px;
+
+        right: 15px;
+
+        background: #d4ff00;
+
+        color: #000;
+
+        padding: 8px 15px;
+
+        border-radius: 20px;
+
+        font-size: 12px;
+
+        font-weight: bold;
+
+    }
+
+    
+
+    .event-content {
+
+        padding: 20px;
+
+    }
+
+    
+
+    .event-title {
+
+        font-size: 22px;
+
+        margin-bottom: 10px;
+
+        color: #fff;
+
+    }
+
+    
+
+    .event-date {
+
+        color: #888;
+
+        font-size: 14px;
+
+        margin-bottom: 15px;
+
+    }
+
+    
+
+    .event-seats {
+
+        background: rgba(255, 0, 0, 0.2);
+
+        color: #ff6b6b;
+
+        padding: 8px 12px;
+
+        border-radius: 5px;
+
+        font-size: 13px;
+
+        display: inline-block;
+
+        animation: shake 2s infinite;
+
+    }
+
+    
+
+    @keyframes shake {
+
+        0%, 100% { transform: translateX(0); }
+
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+
+    }
+
+    
+
+    /* Categories Grid */
+
+    .categories-grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+
+        gap: 25px;
+
+        margin-top: 40px;
+
+    }
+
+    
+
+    .category-card {
+
+        background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+
+        padding: 40px 20px;
+
+        border-radius: 15px;
+
+        text-align: center;
+
+        transition: all 0.3s;
+
+        border: 2px solid transparent;
+
+        cursor: pointer;
+
+        text-decoration: none;
+
+        display: block;
+
+        color: inherit;
+
+    }
+
+    
+
+    .category-card:hover {
+
+        border-color: #d4ff00;
+
+        transform: scale(1.05);
+
+        box-shadow: 0 0 30px rgba(212, 255, 0, 0.3);
+
+    }
+
+    
+
+    .category-card:hover .category-icon {
+
+        transform: scale(1.2) rotate(10deg);
+
+    }
+
+    
+
+    .category-icon {
+
+        font-size: 50px;
+
+        margin-bottom: 15px;
+
+        transition: transform 0.3s;
+
+    }
+
+    
+
+    .category-name {
+
+        font-size: 20px;
+
+        color: #fff;
+
+        margin-bottom: 5px;
+
+    }
+
+    
+
+    .category-count {
+
+        color: #888;
+
+        font-size: 14px;
+
+    }
+
+    
+
+    /* Benefits Grid */
+
+    .benefits-grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+        gap: 30px;
+
+        margin-top: 40px;
+
+    }
+
+    
+
+    .benefit-item {
+
+        text-align: center;
+
+        padding: 20px;
+
+    }
+
+    
+
+    .benefit-icon {
+
+        font-size: 40px;
+
+        margin-bottom: 15px;
+
+    }
+
+    
+
+    .benefit-text {
+
+        font-size: 16px;
+
+        color: #ccc;
+
+    }
+
+    
+
+    /* Live Activity Ticker */
+
+    .live-ticker {
+
+        background: #d4ff00;
+
+        color: #000;
+
+        padding: 15px 0;
+
+        overflow: hidden;
+
+        position: relative;
+
+        margin: 60px 0;
+
+    }
+
+    
+
+    .ticker-content {
+
+        display: flex;
+
+        animation: scroll 30s linear infinite;
+
+        white-space: nowrap;
+
+    }
+
+    
+
+    @keyframes scroll {
+
+        0% { transform: translateX(0); }
+
+        100% { transform: translateX(-50%); }
+
+    }
+
+    
+
+    .ticker-item {
+
+        padding: 0 50px;
+
+        font-weight: bold;
+
+        font-size: 16px;
+
+    }
+
+    
+
+    /* Leaderboard */
+
+    .leaderboard {
+
+        background: #1a1a1a;
+
+        border-radius: 15px;
+
+        padding: 40px;
+
+        max-width: 600px;
+
+        margin: 40px auto;
+
+    }
+
+    
+
+    .leaderboard-item {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        padding: 15px;
+
+        background: #0f0f0f;
+
+        border-radius: 10px;
+
+        margin-bottom: 15px;
+
+        transition: all 0.3s;
+
+    }
+
+    
+
+    .leaderboard-item:hover {
+
+        background: #222;
+
+        transform: translateX(10px);
+
+    }
+
+    
+
+    .rank {
+
+        font-size: 24px;
+
+        font-weight: bold;
+
+        color: #d4ff00;
+
+        min-width: 40px;
+
+    }
+
+    
+
+    .student-name {
+
+        flex: 1;
+
+        font-size: 18px;
+
+    }
+
+    
+
+    .points {
+
+        color: #d4ff00;
+
+        font-weight: bold;
+
+        font-size: 20px;
+
+    }
+
+    
+
+    /* Upcoming College Fests */
+
+    .fests-grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+
+        gap: 30px;
+
+        margin-top: 40px;
+
+    }
+
+    
+
+    .fest-card {
+
+        background: #1a1a1a;
+
+        border-radius: 15px;
+
+        overflow: hidden;
+
+        transition: all 0.3s;
+
+        position: relative;
+
+        cursor: pointer;
+
+        text-decoration: none;
+
+        display: block;
+
+        color: inherit;
+
+    }
+
+    
+
+    .fest-card:hover {
+
+        transform: translateY(-10px);
+
+        box-shadow: 0 15px 40px rgba(212, 255, 0, 0.3);
+
+    }
+
+    
+
+    .fest-image {
+
+        width: 100%;
+
+        height: 200px;
+
+        position: relative;
+
+        overflow: hidden;
+
+    }
+
+    
+
+    .fest-image img {
+
+        width: 100%;
+
+        height: 100%;
+
+        object-fit: cover;
+
+        transition: transform 0.3s;
+
+    }
+
+    
+
+    .fest-card:hover .fest-image img {
+
+        transform: scale(1.1);
+
+    }
+
+    
+
+    .fest-badge {
+
+        position: absolute;
+
+        top: 15px;
+
+        right: 15px;
+
+        background: #d4ff00;
+
+        color: #000;
+
+        padding: 8px 15px;
+
+        border-radius: 20px;
+
+        font-size: 12px;
+
+        font-weight: bold;
+
+    }
+
+    
+
+    .fest-content {
+
+        padding: 20px;
+
+    }
+
+    
+
+    .fest-title {
+
+        font-size: 24px;
+
+        margin-bottom: 10px;
+
+        color: #fff;
+
+    }
+
+    
+
+    .fest-date {
+
+        color: #888;
+
+        font-size: 14px;
+
+        margin-bottom: 15px;
+
+    }
+
+    
+
+    .fest-description {
+
+        color: #ccc;
+
+        font-size: 16px;
+
+        margin-bottom: 15px;
+
+    }
+
+    
+
+    .fest-stats {
+
+        display: flex;
+
+        gap: 15px;
+
+    }
+
+    
+
+    .fest-stat {
+
+        background: rgba(212, 255, 0, 0.1);
+
+        color: #d4ff00;
+
+        padding: 5px 10px;
+
+        border-radius: 5px;
+
+        font-size: 14px;
+
+    }
+
+    
+
+    /* CTA Section */
+
+    .cta-section {
+
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+
+        padding: 80px 50px;
+
+        text-align: center;
+
+        margin-top: 60px;
+
+    }
+
+    
+
+    .cta-section h2 {
+
+        font-size: 42px;
+
+        color: #000;
+
+        margin-bottom: 20px;
+
+    }
+
+    
+
+    .cta-section p {
+
+        font-size: 20px;
+
+        color: #333;
+
+        margin-bottom: 30px;
+
+    }
+
+    
+
+    .cta-section .btn-primary {
+
+        background: #000;
+
+        color: #d4ff00;
+
+    }
+
+    
+
+    .cta-section .btn-primary:hover {
+
+        background: #1a1a1a;
+
+        transform: scale(1.1);
+
+    }
+
+</style>
+
+<!-- Particle Background -->
+<div class="particles" id="particles"></div>
+
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Never Miss a Campus Event Again! 🎉</h1>
+    <p class="hero-subtitle">Join 5000+ students discovering amazing events</p>
+    
+    <div class="live-counter">
+        <span class="live-dot"></span>
+        <strong>12 Events Happening This Week</strong>
+    </div>
+    
+    <div class="cta-buttons">
+        <a href="/events" class="btn-primary">Explore Events</a>
+        <a href="/organizer" class="btn-secondary">I'm an Organizer</a>
+    </div>
+    
+    <!-- <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-number" data-target="2450">0</div>
+            <div class="stat-label">Students Registered</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="156">0</div>
+            <div class="stat-label">Events This Month</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="45">0</div>
+            <div class="stat-label">Prizes Won</div>
+        </div>
+    </div> -->
+</section>
+
+<!-- Live Activity Ticker -->
+<div class="live-ticker">
+    <div class="ticker-content">
+        <span class="ticker-item">🔥 Raj just won ₹10,000 in Tech Fest!</span>
+        <span class="ticker-item">⚡ 25 students joined AI Workshop in last 5 mins</span>
+        <span class="ticker-item">🎯 Only 3 seats left for Coding Marathon</span>
+        <span class="ticker-item">🏆 Sarah completed 10 events streak!</span>
+        <span class="ticker-item">💰 ₹50,000 prize pool announced for Hackathon</span>
+        <span class="ticker-item">🔥 Raj just won ₹10,000 in Tech Fest!</span>
+        <span class="ticker-item">⚡ 25 students joined AI Workshop in last 5 mins</span>
+        <span class="ticker-item">🎯 Only 3 seats left for Coding Marathon</span>
+    </div>
+</div>
+
+<!-- Trending Events Section -->
+<section class="section">
+    <h2 class="section-title">🔥 <span>What's Trending Now</span></h2>
+    
+    <div class="events-grid">
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/istockphoto-1189767041-612x612.jpg" alt="AI/ML Hackathon">
+            </div>
+            <span class="event-badge">HOT</span>
+            <div class="event-content">
+                <h3 class="event-title">AI/ML Hackathon 2024</h3>
+                <p class="event-date">📅 February 25, 2024 | 10:00 AM</p>
+                <span class="event-seats">⚠️ Only 5 seats left!</span>
+            </div>
+        </div>
+        
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/maxresdefault.jpg" alt="Cultural Fest">
+            </div>
+            <span class="event-badge">TRENDING</span>
+            <div class="event-content">
+                <h3 class="event-title">Annual Cultural Fest</h3>
+                <p class="event-date">📅 February 28, 2025 | 5:00 PM</p>
+                <span class="event-seats">⚠️ Completed</span>
+            </div>
+        </div>
+        
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/pngtree-textured-brush-watercolor-cricket-championship-png-image_3620226.jpg" alt="Cricket Tournament">
+            </div>
+            <span class="event-badge">NEW</span>
+            <div class="event-content">
+                <h3 class="event-title">Inter-College Cricket</h3>
+                <p class="event-date">📅 Jan 31, 2025 | 8:00 AM</p>
+                <span class="event-seats">⚠️ Completed</span>
+            </div>
+        </div>
+        
+        <div class="event-card">
+            <div class="event-image">
+                <img src="/static/images/Web-Development.jpg" alt="Web Development Workshop">
+            </div>
+            <span class="event-badge">FEATURED</span>
+            <div class="event-content">
+                <h3 class="event-title">Web Development Workshop</h3>
+                <p class="event-date">📅 Dec 22, 2025 | 2:00 PM</p>
+                <span class="event-seats">⚠️ Completed</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Event Categories -->
+<section class="section">
+    <h2 class="section-title"><span>Explore by Category</span></h2>
+    
+    <div class="categories-grid">
+        <a href="#" class="category-card">
+            <div class="category-icon">🖥️</div>
+            <div class="category-name">Technical Events</div>
+            <div class="category-count">45 Events</div>
+        </a>
+        
+        <a href="#" class="category-card">
+            <div class="category-icon">🎭</div>
+            <div class="category-name">Cultural Events</div>
+            <div class="category-count">32 Events</div>
+        </a>
+        
+        <a href="#" class="category-card">
+            <div class="category-icon">⚽</div>
+            <div class="category-name">Sports Events</div>
+            <div class="category-count">28 Events</div>
+        </a>
+        
+        <a href="#" class="category-card">
+            <div class="category-icon">📚</div>
+            <div class="category-name">Workshops</div>
+            <div class="category-count">51 Events</div>
+        </a>
+        
+        <a href="#" class="category-card">
+            <div class="category-icon">🎤</div>
+            <div class="category-name">Seminars</div>
+            <div class="category-count">19 Events</div>
+        </a>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="section">
+    <h2 class="section-title"><span>Why Choose EventHub?</span></h2>
+    
+    <div class="benefits-grid">
+        <div class="benefit-item">
+            <div class="benefit-icon">✅</div>
+            <div class="benefit-text">Free Registration</div>
+        </div>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">⚡</div>
+            <div class="benefit-text">Real-Time Updates</div>
+        </div>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">🎁</div>
+            <div class="benefit-text">Win Prizes</div>
+        </div>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">📜</div>
+            <div class="benefit-text">Digital Certificates</div>
+        </div>
+        
+        
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">👥</div>
+            <div class="benefit-text">Network with Peers</div>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming College Fests Section -->
+<section class="section">
+    <h2 class="section-title">🎊 <span>Upcoming College Fests</span></h2>
+    <p style="text-align: center; color: #888; margin-bottom: 40px;">Get ready for the biggest events of the year!</p>
+    
+    <div class="fests-grid">
+        <a href="#" class="fest-card">
+            <div class="fest-image">
+                <img src="/static/images/fest/shrujan.JCi2vut8.png" alt="Srujan Fest">
+                <div class="fest-badge">MEGA EVENT</div>
+            </div>
+            <div class="fest-content">
+                <h3 class="fest-title">Shrujan</h3>
+                <p class="fest-date">📅 January 15-17, 2025</p>
+                <p class="fest-description">The biggest technical and cultural extravaganza of the year!</p>
+                <div class="fest-stats">
+                    <span class="fest-stat">🎯 25+ Events</span>
+                    <span class="fest-stat">🎤 Celebrity Guests</span>
+                    
+                </div>
+            </div>
+        </a>
+        
+        <a href="#" class="fest-card">
+            <div class="fest-image">
+                <img src="/static/images/fest/hq720.jpg" alt="Efista Fest">
+                <div class="fest-badge">TRENDING</div>
+            </div>
+            <div class="fest-content">
+                <h3 class="fest-title">Avyakt</h3>
+                <p class="fest-date">📅 February 10-12, 2025</p>
+                <p class="fest-description">Celebrate creativity with art, music, dance and innovation!</p>
+                <div class="fest-stats">
+                    <span class="fest-stat">🎭 10+ Events</span>
+                    <span class="fest-stat">Cash Prizes</span>
+                    <span class="fest-stat">cse department</span>
+                    
+                </div>
+            </div>
+        </a>
+        
+        <a href="#" class="fest-card">
+            <div class="fest-image">
+                <img src="/static/images/fest/images.jpeg" alt="Eclips Fest">
+                <div class="fest-badge">NEW</div>
+            </div>
+            <div class="fest-content">
+                <h3 class="fest-title">Eclips</h3>
+                <p class="fest-date">📅 March 5-7, 2025</p>
+                <p class="fest-description">A spectacular blend of technology, sports and entertainment!</p>
+                <div class="fest-stats">
+                    <span class="fest-stat">⚡ 20+ Competitions</span>
+                    <span class="fest-stat">🏆 Grand Prizes</span>
+                </div>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <h2>Ready to Join Amazing Events? 🚀</h2>
+    <p>Don't miss out on incredible opportunities. Start exploring now!</p>
+    <a href="/events" class="btn-primary">Browse All Events</a>
+</section>
+
+<script>
+// Particle Generator
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        container.appendChild(particle);
+    }
+}
+
+// Counter Animation
+function animateCounters() {
+    const counters = document.querySelectorAll('.stat-number');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        const increment = target / 100;
+        let current = 0;
+        
+        const updateCounter = () => {
+            if (current < target) {
+                current += increment;
+                counter.textContent = Math.floor(current);
+                requestAnimationFrame(updateCounter);
+            } else {
+                counter.textContent = target;
+            }
+        };
+        
+        updateCounter();
+    });
+}
+
+// Initialize on page load
+window.addEventListener('load', () => {
+    createParticles();
+    animateCounters();
+});
+</script>
+{% endblock %}

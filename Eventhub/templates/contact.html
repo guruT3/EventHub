@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - EventHub{% endblock %}
+
+{% block content %}
+<style>
+    /* Hero Section */
+    .contact-hero {
+        text-align: center;
+        padding: 80px 20px 40px;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    }
+    
+    .contact-hero h1 {
+        font-size: 56px;
+        margin-bottom: 15px;
+        background: linear-gradient(90deg, #ffffff, #d4ff00, #ffffff);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine 3s linear infinite;
+    }
+    
+    @keyframes shine {
+        to { background-position: 200% center; }
+    }
+    
+    .contact-subtitle {
+        font-size: 20px;
+        color: #888;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    /* Contact Section */
+    .contact-section {
+        padding: 80px 50px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .contact-container {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 60px;
+    }
+    
+    /* Contact Info */
+    .contact-info {
+        background: #1a1a1a;
+        padding: 40px;
+        border-radius: 20px;
+        border: 2px solid #333;
+        height: fit-content;
+    }
+    
+    .info-title {
+        font-size: 32px;
+        color: #d4ff00;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+    
+    .info-text {
+        color: #aaa;
+        font-size: 16px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 20px;
+        background: #0f0f0f;
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+    
+    .info-item:hover {
+        background: #222;
+        transform: translateX(5px);
+    }
+    
+    .info-icon {
+        font-size: 28px;
+        color: #d4ff00;
+        min-width: 30px;
+    }
+    
+    .info-content h4 {
+        color: #fff;
+        font-size: 18px;
+        margin-bottom: 5px;
+    }
+    
+    .info-content p {
+        color: #888;
+        font-size: 15px;
+    }
+    
+    /* Contact Form */
+    .contact-form-container {
+        background: #1a1a1a;
+        padding: 40px;
+        border-radius: 20px;
+        border: 2px solid #333;
+    }
+    
+    .form-title {
+        font-size: 32px;
+        color: #fff;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    
+    .form-subtitle {
+        color: #888;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+    
+    /* Flash Messages */
+    .flash-messages {
+        margin-bottom: 25px;
+    }
+    
+    .flash-message {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .flash-success {
+        background: rgba(212, 255, 0, 0.1);
+        border: 2px solid #d4ff00;
+        color: #d4ff00;
+    }
+    
+    .flash-error {
+        background: rgba(255, 107, 107, 0.1);
+        border: 2px solid #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        color: #ccc;
+        font-size: 15px;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    
+    .form-label .required {
+        color: #ff6b6b;
+        margin-left: 3px;
+    }
+    
+    .form-input,
+    .form-textarea {
+        width: 100%;
+        padding: 15px;
+        background: #0f0f0f;
+        border: 2px solid #333;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 15px;
+        font-family: Arial, sans-serif;
+        transition: all 0.3s;
+    }
+    
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: #d4ff00;
+        background: #1a1a1a;
+    }
+    
+    .form-textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+    
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+        color: #666;
+    }
+    
+    
+    .field-error {
+        color: #ff6b6b;
+        font-size: 13px;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .form-input.error,
+    .form-textarea.error {
+        border-color: #ff6b6b;
+    }
+    
+    /* Submit Button */
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #d4ff00, #a8cc00);
+        border: none;
+        border-radius: 10px;
+        color: #000;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(212, 255, 0, 0.4);
+    }
+    
+    /* Responsive */
+    @media (max-width: 968px) {
+        .contact-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<section class="contact-hero">
+    <h1>Contact Us</h1>
+    <p class="contact-subtitle">
+        Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+    </p>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section">
+    <div class="contact-container">
+        <!-- Contact Info -->
+        <div class="contact-info">
+            <h2 class="info-title">Get in Touch</h2>
+            <p class="info-text">
+                Feel free to reach out to us through any of the following channels. 
+                Our team is here to help you with any questions or concerns.
+            </p>
+            
+            <div class="info-item">
+                <div class="info-icon">📧</div>
+                <div class="info-content">
+                    <h4>Email</h4>
+                    <p>info@eventhub.com</p>
+                    <p>support@eventhub.com</p>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-icon">📞</div>
+                <div class="info-content">
+                    <h4>Phone</h4>
+                    <p>+91 7846917002</p>
+                    <p>Mon-Fri: 9:00 AM - 6:00 PM</p>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-icon">📍</div>
+                <div class="info-content">
+                    <h4>Address</h4>
+                    <p>College Campus</p>
+                    <p>Gunupur,Giet University Control Room</p>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-icon">⏰</div>
+                <div class="info-content">
+                    <h4>Office Hours</h4>
+                    <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+                    <p>Saturday: 10:00 AM - 2:00 PM</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Form -->
+        <div class="contact-form-container">
+            <h2 class="form-title">Send us a Message</h2>
+            <p class="form-subtitle">Fill out the form below and we'll get back to you shortly.</p>
+            
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">
+                                <span>{% if category == 'success' %}✓{% else %}✗{% endif %}</span>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Contact Form -->
+            <form method="POST" action="{{ url_for('contact') }}" novalidate>
+                {{ form.hidden_tag() }}
+                
+                <!-- Name Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        {{ form.name.label.text }} <span class="required">*</span>
+                    </label>
+                    {{ form.name(class="form-input" + (" error" if form.name.errors else ""), placeholder="Enter your full name") }}
+                    {% if form.name.errors %}
+                        {% for error in form.name.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        {{ form.email.label.text }} <span class="required">*</span>
+                    </label>
+                    {{ form.email(class="form-input" + (" error" if form.email.errors else ""), placeholder="your.email@example.com") }}
+                    {% if form.email.errors %}
+                        {% for error in form.email.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Phone Field -->
+                <div class="form-group">
+                    <label class="form-label">{{ form.phone.label.text }}</label>
+                    {{ form.phone(class="form-input" + (" error" if form.phone.errors else ""), placeholder="9876543210") }}
+                    {% if form.phone.errors %}
+                        {% for error in form.phone.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Subject Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        {{ form.subject.label.text }} <span class="required">*</span>
+                    </label>
+                    {{ form.subject(class="form-input" + (" error" if form.subject.errors else ""), placeholder="What is this regarding?") }}
+                    {% if form.subject.errors %}
+                        {% for error in form.subject.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Message Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        {{ form.message.label.text }} <span class="required">*</span>
+                    </label>
+                    {{ form.message(class="form-textarea" + (" error" if form.message.errors else ""), placeholder="Tell us more about your inquiry...") }}
+                    {% if form.message.errors %}
+                        {% for error in form.message.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Submit Button -->
+                {{ form.submit(class="submit-btn") }}
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
